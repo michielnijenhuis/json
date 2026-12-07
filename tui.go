@@ -391,6 +391,8 @@ func (m Model) handleCommandKey(keyStr string) (tea.Model, tea.Cmd) {
 			runes := []rune(m.inputBuf)
 			m.inputBuf = string(runes[:len(runes)-1])
 		}
+	case "space":
+		m.inputBuf += " "
 	default:
 		if len([]rune(keyStr)) == 1 {
 			m.inputBuf += keyStr
@@ -401,7 +403,7 @@ func (m Model) handleCommandKey(keyStr string) (tea.Model, tea.Cmd) {
 
 func (m Model) executeCommand(cmd string) (tea.Model, tea.Cmd) {
 	switch cmd {
-	case "q", "q!":
+	case "quit", "q", "q!":
 		return m, tea.Quit
 	case "set number", "set nu":
 		m.lineNumbers = true
@@ -419,7 +421,7 @@ func (m Model) executeCommand(cmd string) (tea.Model, tea.Cmd) {
 		m.scrollOff = 0
 		m.ensureCursorVisible()
 		m.statusMsg = "Scroll offset disabled"
-	case "help":
+	case "help", "h":
 		m.mode = modeHelp
 		m.helpScroll = 0
 		m.statusMsg = ""
