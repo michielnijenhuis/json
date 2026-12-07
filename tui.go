@@ -1056,7 +1056,7 @@ func (m Model) renderDisplayLine(l displayLine, selected bool, highlightRow bool
 	case lineObjectOpen:
 		line.WriteString(m.styles.Punct.Render("{"))
 		if l.container != nil && l.container.Collapsed {
-			line.WriteString(m.styles.Meta.Render(fmt.Sprintf(" ... %d keys ", len(l.container.Entries))))
+			line.WriteString(m.renderCollapsedPreview(l.container))
 			line.WriteString(m.styles.Punct.Render("}"))
 			if l.trailing != "" {
 				line.WriteString(m.styles.Punct.Render(l.trailing))
@@ -1071,21 +1071,15 @@ func (m Model) renderDisplayLine(l displayLine, selected bool, highlightRow bool
 
 	case lineArrayOpen:
 		line.WriteString(m.styles.Punct.Render("["))
-		if l.isRootArray {
-			line.WriteString(" ")
-			line.WriteString(m.styles.Meta.Render(fmt.Sprintf("(length: %d)", l.arrayLength)))
-		}
 		if l.container != nil && l.container.Collapsed {
-			if !l.isRootArray {
-				line.WriteString(m.styles.Meta.Render(fmt.Sprintf(" ... %d items ", len(l.container.Items))))
-			} else {
-				line.WriteString(" ")
-				line.WriteString(m.styles.Meta.Render("..."))
-			}
+			line.WriteString(m.renderCollapsedArrayContent(l))
 			line.WriteString(m.styles.Punct.Render("]"))
 			if l.trailing != "" {
 				line.WriteString(m.styles.Punct.Render(l.trailing))
 			}
+		} else if l.isRootArray {
+			line.WriteString(" ")
+			line.WriteString(m.styles.Meta.Render(fmt.Sprintf("(length: %d)", l.arrayLength)))
 		}
 
 	case lineArrayClose:
@@ -1369,4 +1363,151 @@ func (m Model) renderModeBadge() string {
 		Bold(true).
 		Padding(0, 1).
 		Render(label)
+}
+
+const collapsedPreviewMaxRunes = 48
+
+func (m Model) renderCollapsedPreview(n *Node) string {
+	if n == nil {
+		return ""
+	}
+
+	var raw strings.Builder
+	switch n.Kind {
+	case KindObject:
+		raw.WriteString(" ")
+		for i, entry := range n.Entries {
+			if i > 0 {
+				raw.WriteString(", ")
+			}
+			raw.WriteString(strconv.Quote(entry.Key))
+			raw.WriteString(": ")
+			raw.WriteString(compactNodeSnippet(entry.Value))
+		}
+		raw.WriteString(" ")
+
+	case KindArray:
+		raw.WriteString(" ")
+		for i, item := range n.Items {
+			if i > 0 {
+				raw.WriteString(", ")
+			}
+			raw.WriteString(compactNodeSnippet(item))
+		}
+		raw.WriteString(" ")
+
+	default:
+		return ""
+	}
+
+	preview := raw.String()
+	runes := []rune(preview)
+	if len(runes) > collapsedPreviewMaxRunes {
+		preview = string(runes[:collapsedPreviewMaxRunes-1]) + "… "
+	}
+
+	return m.styles.Meta.Render(preview)
+}
+
+func (m Model) collapsedArrayBudget(l displayLine) int {
+	gutterWidth := 0
+	if m.lineNumbers || m.relativeLineNumbers {
+		gutterWidth = len(strconv.Itoa(m.maxLogicalLine())) + 1
+	}
+	indentWidth := l.depth * m.indent
+	// Account for `[ (length: N)  ]` and a small safety margin.
+	overhead := gutterWidth + indentWidth + len(fmt.Sprintf("[ (length: %d)  ]", l.arrayLength)) + 2
+	if l.hasKey {
+		overhead += len([]rune(strconv.Quote(l.key))) + 2
+	}
+	availTermWidth := max(8, m.width-overhead)
+	return min(m.truncateWidth, availTermWidth)
+}
+
+func formatArrayItemText(n *Node) string {
+	if n == nil {
+		return "null"
+	}
+	switch n.Kind {
+	case KindObject:
+		return "{}"
+	case KindArray:
+		return "[]"
+	case KindString:
+		return strconv.Quote(n.StrVal)
+	case KindNumber:
+		return n.RawNum
+	case KindBool:
+		return strconv.FormatBool(n.BoolVal)
+	case KindNull:
+		return "null"
+	default:
+		return ""
+	}
+}
+
+func (m Model) renderCollapsedArrayContent(l displayLine) string {
+	n := l.container
+	if n == nil || n.Kind != KindArray {
+		return ""
+	}
+
+	var parts []string
+	for _, item := range n.Items {
+		parts = append(parts, formatArrayItemText(item))
+	}
+	joined := strings.Join(parts, ", ")
+
+	budget := m.collapsedArrayBudget(l)
+	runes := []rune(joined)
+	if len(runes) > budget {
+		if budget <= 1 {
+			joined = "…"
+		} else {
+			joined = string(runes[:budget-1]) + "…"
+		}
+	}
+
+	var out strings.Builder
+	out.WriteString(" ")
+	out.WriteString(m.styles.Meta.Render(fmt.Sprintf("(length: %d)", len(n.Items))))
+	if joined != "" {
+		out.WriteString(" ")
+		out.WriteString(m.styles.Meta.Render(joined))
+	}
+	out.WriteString(" ")
+	return out.String()
+}
+
+func compactNodeSnippet(n *Node) string {
+	if n == nil {
+		return "null"
+	}
+	switch n.Kind {
+	case KindObject:
+		if len(n.Entries) == 0 {
+			return "{}"
+		}
+		return "{…}"
+	case KindArray:
+		if len(n.Items) == 0 {
+			return "[]"
+		}
+		return "[…]"
+	case KindString:
+		q := strconv.Quote(n.StrVal)
+		runes := []rune(q)
+		if len(runes) > 18 {
+			return string(runes[:17]) + `…"`
+		}
+		return q
+	case KindNumber:
+		return n.RawNum
+	case KindBool:
+		return strconv.FormatBool(n.BoolVal)
+	case KindNull:
+		return "null"
+	default:
+		return ""
+	}
 }
