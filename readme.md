@@ -1,6 +1,41 @@
 # Interactive JSON Viewer Guide & Keyboard Controls
 
-#### Navigating Through the JSON
+## Installation
+
+Download a pre-built binary from the [Releases](https://github.com/michielnijenhuis/json/releases) page—no Go installation required.
+
+#### Install script
+
+```bash
+$ curl -fsSL https://raw.githubusercontent.com/michielnijenhuis/json/main/bin/install.sh | sh
+```
+
+#### Manually
+
+Replace `<VERSION>`, `<OS>` (`linux` or `darwin`), and `<ARCH>` (`amd64` or `arm64`) with your target release and machine architecture:
+
+```bash
+VERSION="v1.0.0"
+OS="darwin"
+ARCH="arm64"
+
+$ curl -fsSL "https://github.com/michielnijenhuis/json/releases/download/${VERSION}/json_${VERSION}_${OS}_${ARCH}.tar.gz" -o /tmp/json.tar.gz
+$ tar -xzf /tmp/json.tar.gz -C /tmp
+$ sudo install -m 0755 "/tmp/json" /usr/local/bin/json
+$ rm -f /tmp/json.tar.gz "/tmp/json"
+```
+
+Verify the installation:
+
+```bash
+$ json --version
+```
+
+#### Windows (PowerShell)
+
+Download the matching `.zip` archive (`windows_amd64` or `windows_arm64`) from the [Releases](https://github.com/michielnijenhuis/json/releases) page, extract `json.exe`, and add its folder to your `PATH`.
+
+## Navigating Through the JSON
 
 * **Move line by line:** Use `j` (or `Down`) to move down and `k` (or `Up`) to move up.
 * **Jump by `<N>` rows:** Type any number before `j` or `k`—for example `5j` moves down 5 rows and `12k` moves up 12 rows.
