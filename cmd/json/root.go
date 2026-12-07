@@ -10,7 +10,7 @@ import (
 	"github.com/michielnijenhuis/json"
 )
 
-var Version = "1.0.0"
+var Version = "1.2.1"
 
 var RootCmd = &cli.Command{
 	Name:        "json",
