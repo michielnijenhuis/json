@@ -15,7 +15,7 @@ $ curl -fsSL https://raw.githubusercontent.com/michielnijenhuis/json/main/bin/in
 Replace `<VERSION>`, `<OS>` (`linux` or `darwin`), and `<ARCH>` (`amd64` or `arm64`) with your target release and machine architecture:
 
 ```bash
-VERSION="v1.0.0"
+VERSION="v1.1.0"
 OS="darwin"
 ARCH="arm64"
 
