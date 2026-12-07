@@ -7,7 +7,7 @@ Download a pre-built binary from the [Releases](https://github.com/michielnijenh
 #### Install script
 
 ```bash
-$ curl -fsSL https://raw.githubusercontent.com/michielnijenhuis/json/main/bin/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/michielnijenhuis/json/main/bin/install.sh | sh
 ```
 
 #### Manually
@@ -19,10 +19,10 @@ VERSION="v1.1.0"
 OS="darwin"
 ARCH="arm64"
 
-$ curl -fsSL "https://github.com/michielnijenhuis/json/releases/download/${VERSION}/json_${VERSION}_${OS}_${ARCH}.tar.gz" -o /tmp/json.tar.gz
-$ tar -xzf /tmp/json.tar.gz -C /tmp
-$ sudo install -m 0755 "/tmp/json" /usr/local/bin/json
-$ rm -f /tmp/json.tar.gz "/tmp/json"
+curl -fsSL "https://github.com/michielnijenhuis/json/releases/download/${VERSION}/json_${VERSION}_${OS}_${ARCH}.tar.gz" -o /tmp/json.tar.gz
+tar -xzf /tmp/json.tar.gz -C /tmp
+sudo install -m 0755 "/tmp/json" /usr/local/bin/json
+rm -f /tmp/json.tar.gz "/tmp/json"
 ```
 
 Verify the installation:
