@@ -10,7 +10,7 @@ import (
 	"github.com/michielnijenhuis/json"
 )
 
-var Version = "1.2.1"
+var Version = "1.3.0"
 
 var RootCmd = &cli.Command{
 	Name:        "json",
@@ -18,6 +18,7 @@ var RootCmd = &cli.Command{
 	Version:     Version,
 	AutoExit:    true,
 	Help:        strings.Join(json.HelpLines(), "\n"),
+	NativeFlags: []string{"ansi"},
 	Flags: []cli.Flag{
 		&cli.BoolFlag{
 			Name:        "no-interaction",
@@ -65,6 +66,11 @@ var RootCmd = &cli.Command{
 			Description: "JSON input, either a file path or raw JSON string",
 			Required:    true,
 		},
+		&cli.StringArg{
+			Name:        "query",
+			Description: "Query path using dot notation with '*' wildcards and '[regex]' segments",
+			Required:    false,
+		},
 	},
 	RunE: func(args []string, ctx *cli.CommandCtx) error {
 		var data []byte
@@ -88,6 +94,8 @@ var RootCmd = &cli.Command{
 			Output:              ctx.IO.Output.Stream,
 			LineNumbers:         ctx.IO.Bool("line-numbers"),
 			RelativeLineNumbers: ctx.IO.Bool("relative-line-numbers"),
+			Query:               ctx.IO.String("query"),
+			Ansi:                ctx.IO.IsDecorated(),
 		}
 
 		if err = json.Run(context.Background(), data, opts); err != nil {

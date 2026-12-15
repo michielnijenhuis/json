@@ -78,12 +78,19 @@ type Model struct {
 }
 
 func NewModel(root *Node, opts Options) Model {
+	var styles Styles
+	if opts.Ansi {
+		styles = DefaultStyles()
+	} else {
+		styles = NoAnsiStyles()
+	}
+
 	m := Model{
 		root:                root,
 		indent:              opts.normalizedIndent(),
 		truncateWidth:       opts.normalizedTruncateWidth(),
 		scrollOff:           max(0, opts.ScrollOff),
-		styles:              DefaultStyles(),
+		styles:              styles,
 		lineNumbers:         opts.LineNumbers,
 		relativeLineNumbers: opts.RelativeLineNumbers,
 		width:               80,
